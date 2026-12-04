@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://5mgm6ewg5lph"
+path="res://.godot/imported/palm_bend.obj-a703d9803e6062d1573047411f4cc3c5.mesh"
+
+[deps]
+
+files=["res://.godot/imported/palm_bend.obj-a703d9803e6062d1573047411f4cc3c5.mesh"]
+
+source_file="res://assets/models/palms/palm_bend.obj"
+dest_files=["res://.godot/imported/palm_bend.obj-a703d9803e6062d1573047411f4cc3c5.mesh", "res://.godot/imported/palm_bend.obj-a703d9803e6062d1573047411f4cc3c5.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

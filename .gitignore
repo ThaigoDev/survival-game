@@ -1,0 +1,17 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg
+export/
+build/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.tmp
+.vscode/
+.idea/
+
+# Python (tools/)
+__pycache__/
+*.pyc
