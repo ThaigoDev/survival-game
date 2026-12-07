@@ -2,7 +2,8 @@ class_name PropLibrary
 ## Modelos de objetos e de primeira pessoa (braço, ferramentas, fogueira, arbusto de
 ## frutas, cogumelos), gerados por tools/props.py. Cada superfície do .glb tem o nome
 ## do material (skin, sleeve, wood, stone, rope, ash, berries, cap, stem, leaves, bark)
-## e recebe aqui o material do jogo.
+## e recebe aqui o material do jogo — exceto quando o modelo veio do Blender com
+## texturas assadas (mão, ferramentas, fogueira), que mantém o material importado.
 
 const DIR := "res://assets/models/props/"
 
@@ -19,31 +20,92 @@ static func get_mesh(file: String, species: String = "bush") -> ArrayMesh:
 		push_error("Modelo não encontrado: " + DIR + file)
 		return null
 	var root := packed.instantiate()
-	var mi := _find_mesh_instance(root)
-	if mi == null or mi.mesh == null:
+	var found: Array[MeshInstance3D] = []
+	_collect_mesh_instances(root, found)
+	if found.is_empty():
 		root.free()
 		return null
-	var src: Mesh = mi.mesh
 	var out := ArrayMesh.new()
-	for s in src.get_surface_count():
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(s))
-		var mat_name := ""
-		var src_mat := src.surface_get_material(s)
-		if src_mat != null:
-			mat_name = src_mat.resource_name
-		var base_src := src_mat as BaseMaterial3D
-		if mat_name == "skin" and base_src != null and base_src.albedo_texture != null:
-			# a mão modelada no Blender já traz a textura de pele assada
-			var skin := base_src.duplicate() as StandardMaterial3D
-			skin.roughness = 0.55
-			skin.rim_enabled = true
-			skin.rim = 0.15
-			out.surface_set_material(s, skin)
-		else:
-			out.surface_set_material(s, material_for(mat_name, species))
+	for mi in found:
+		if mi.mesh == null:
+			continue
+		var xf := _relative_transform(mi, root)
+		var src: Mesh = mi.mesh
+		for s in src.get_surface_count():
+			var arrays := src.surface_get_arrays(s)
+			if not xf.is_equal_approx(Transform3D.IDENTITY):
+				_transform_arrays(arrays, xf)
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var src_mat := src.surface_get_material(s)
+			if src_mat == null:
+				src_mat = mi.get_surface_override_material(s)
+			var mat_name: String = src_mat.resource_name if src_mat != null else ""
+			out.surface_set_material(out.get_surface_count() - 1, _surface_material(src_mat, mat_name, species))
 	root.free()
 	_meshes[key] = out
 	return out
+
+
+## Modelos feitos no Blender já trazem cor e normal map assadas: usa o material importado
+## (ajustado); superfícies sem textura recebem o material do jogo pelo nome.
+static func _surface_material(src_mat: Material, mat_name: String, species: String) -> Material:
+	var base_src := src_mat as BaseMaterial3D
+	if base_src == null or base_src.albedo_texture == null:
+		return material_for(mat_name, species)
+	var cache_key := "baked:" + mat_name
+	if _materials.has(cache_key):
+		return _materials[cache_key]
+	var m := base_src.duplicate() as StandardMaterial3D
+	m.metallic = 0.0
+	m.metallic_specular = 0.4
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if mat_name == "skin":
+		m.roughness = 0.55
+		m.rim_enabled = true
+		m.rim = 0.15
+		m.rim_tint = 0.6
+	else:
+		m.roughness = 0.88
+	_materials[cache_key] = m
+	return m
+
+
+static func _collect_mesh_instances(node: Node, out: Array[MeshInstance3D]) -> void:
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		_collect_mesh_instances(child, out)
+
+
+static func _relative_transform(node: Node3D, root: Node) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+static func _transform_arrays(arrays: Array, xf: Transform3D) -> void:
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in verts.size():
+		verts[i] = xf * verts[i]
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var nb := xf.basis.inverse().transposed()
+	if arrays[Mesh.ARRAY_NORMAL] != null:
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for i in normals.size():
+			normals[i] = (nb * normals[i]).normalized()
+		arrays[Mesh.ARRAY_NORMAL] = normals
+	if arrays[Mesh.ARRAY_TANGENT] != null:
+		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+		for i in range(0, tangents.size(), 4):
+			var t := (xf.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])).normalized()
+			tangents[i] = t.x
+			tangents[i + 1] = t.y
+			tangents[i + 2] = t.z
+		arrays[Mesh.ARRAY_TANGENT] = tangents
 
 
 ## Material do jogo para um nome de superfície.
@@ -94,13 +156,3 @@ static func material_for(mat_name: String, species: String = "bush") -> Material
 			m.albedo_color = Color(0.7, 0.7, 0.7)
 	_materials[mat_name] = m
 	return m
-
-
-static func _find_mesh_instance(node: Node) -> MeshInstance3D:
-	if node is MeshInstance3D:
-		return node
-	for child in node.get_children():
-		var found := _find_mesh_instance(child)
-		if found != null:
-			return found
-	return null

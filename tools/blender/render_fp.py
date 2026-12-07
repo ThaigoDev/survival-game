@@ -22,12 +22,19 @@ def import_glb(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     return [o for o in bpy.data.objects if o not in before]
+tool_rot = [float(v) for v in args[4].split(',')] if len(args) > 4 else [0, 0, 0]
 objs = import_glb(hand_glb)
-if tool_glb != 'none':
-    objs += import_glb(tool_glb)
 for o in objs:
     if o.parent is None:
         o.matrix_world = M @ o.matrix_world
+if tool_glb != 'none':
+    tobjs = import_glb(tool_glb)
+    Rt = rot(Vector((0, 1, 0)), tool_rot[1]) @ rot(Vector((1, 0, 0)), tool_rot[0]) @ rot(Vector((0, 0, 1)), tool_rot[2])
+    Mt = M @ godot_to_blender(Rt, (0, 0, 0))
+    for o in tobjs:
+        if o.parent is None:
+            o.matrix_world = Mt @ o.matrix_world
+    objs += tobjs
 
 cam = bpy.data.cameras.new("cam"); cam.lens_unit = 'FOV'; cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(fov)
 cam.clip_start = 0.02

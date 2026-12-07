@@ -72,6 +72,21 @@ Mundo de 768 × 768 m, grade de 2 m (385 × 385 pontos), 12 × 12 chunks de 64 m
 Árvores têm duas malhas (perto e LOD) com transição suave por distância; a grama some
 gradualmente no shader. Tudo usa MultiMesh por chunk.
 
+## 3c. Modelos realistas (Blender)
+
+A mão em primeira pessoa, as ferramentas e a fogueira são gerados por scripts do Blender
+(`tools/blender/`, Blender 5 como módulo Python): peças em alta resolução com materiais
+procedurais → malha leve com **cor e normal map assadas** (GLB com JPEG embutido).
+
+| Modelo | Triângulos | Textura | Detalhes |
+|---|---|---|---|
+| `fp_hand.glb` / `fp_hand_relaxed.glb` | ~11k | 1024² | Pegada resolvida por solver (dedos sem atravessar o cabo de 17,5 mm), nós, tendões, unhas, antebraço |
+| `tool_axe/pickaxe/spear.glb` | 3,4–3,6k | 1024² | Pedra lascada (facetas por planos), cabo de galho entalhado, corda de 3 fios torcidos |
+| `campfire.glb` | ~9k | 2048² | Pedras quebradas, lenha com casca e ponta carbonizada, cinzas, gravetos; brasas em superfície `ash` emissiva |
+
+`PropLibrary` junta todas as malhas do GLB e mantém o material importado quando ele traz
+textura; superfícies sem textura recebem o material do jogo pelo nome.
+
 ## 4. Salvamento
 
 Grava: versão, id, nome, Seed, data, tempo de jogo, posição/rotação do jogador,
@@ -93,6 +108,7 @@ coleta, inventário (antecipado da Fase 2), saves, configurações.
 - Ferramentas com dano por alvo e durabilidade; braço e ferramentas em primeira pessoa (`FirstPersonView`).
 - `StructureManager` + `Campfire`: posicionar com fantasma, luz, partículas, calor, assar.
 - Pendente para depois: cantil, vara de pesca, carne (com os animais da Fase 4).
+- Visual: mão anatômica (segurando e vazia), ferramentas e fogueira realistas feitas no Blender (seção 3c).
 
 **Fase 3 — Construção**
 `BuildingSystem` com peças modulares (fundação, parede, telhado, cama, baú, bancada),

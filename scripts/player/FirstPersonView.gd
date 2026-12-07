@@ -6,14 +6,14 @@ extends Node3D
 
 ## pose da mão no espaço da câmera (conferidas renderizando no Blender: tools/blender/render_fp.py)
 const POSE_TOOL := {"pos": Vector3(0.14, -0.15, -0.30), "rot": Vector3(-25.0, 25.0, -10.0)}
-const POSE_FIST := {"pos": Vector3(0.15, -0.17, -0.29), "rot": Vector3(-15.0, 35.0, -10.0)}
+const POSE_FIST := {"pos": Vector3(0.14, -0.145, -0.28), "rot": Vector3(-35.0, 20.0, -20.0)}
 const POSE_ITEM := {"pos": Vector3(0.14, -0.16, -0.29), "rot": Vector3(-20.0, 30.0, -10.0)}
 
 ## item -> [arquivo/gerador, escala, deslocamento na mão, rotação (graus)]
 const HELD := {
-	"axe_stone": ["prop:tool_axe.glb", 1.0, Vector3.ZERO, Vector3.ZERO],
-	"pickaxe_stone": ["prop:tool_pickaxe.glb", 1.0, Vector3.ZERO, Vector3.ZERO],
-	"spear_stone": ["prop:tool_spear.glb", 1.0, Vector3.ZERO, Vector3.ZERO],
+	"axe_stone": ["prop:tool_axe.glb", 1.0, Vector3.ZERO, Vector3(0.0, 50.0, 0.0)],
+	"pickaxe_stone": ["prop:tool_pickaxe.glb", 1.0, Vector3.ZERO, Vector3(0.0, 50.0, 0.0)],
+	"spear_stone": ["prop:tool_spear.glb", 1.0, Vector3(0.0, -0.40, 0.0), Vector3.ZERO],
 	"branch": ["plant:branch.glb", 0.4, Vector3(0.0, 0.02, 0.0), Vector3(0.0, 0.0, 80.0)],
 	"wood": ["plant:log_fallen.glb", 0.065, Vector3(0.0, 0.03, -0.01), Vector3(0.0, 90.0, 0.0)],
 	"stone": ["res:stone", 1.0, Vector3(-0.005, 0.045, -0.02), Vector3.ZERO],
@@ -24,6 +24,8 @@ const HELD := {
 
 var arm: Node3D
 var _arm_mesh: MeshInstance3D
+var _hand_grip: ArrayMesh      # mão fechada em volta de um cabo (ferramentas e itens)
+var _hand_relaxed: ArrayMesh   # mão vazia, dedos levemente dobrados
 var _held: MeshInstance3D
 var _held_id := ""
 var _pose: Dictionary = POSE_FIST
@@ -38,7 +40,11 @@ func _ready() -> void:
 	arm = Node3D.new()
 	add_child(arm)
 	_arm_mesh = MeshInstance3D.new()
-	_arm_mesh.mesh = PropLibrary.get_mesh("fp_hand.glb")
+	_hand_grip = PropLibrary.get_mesh("fp_hand.glb")
+	_hand_relaxed = PropLibrary.get_mesh("fp_hand_relaxed.glb")
+	if _hand_relaxed == null:
+		_hand_relaxed = _hand_grip
+	_arm_mesh.mesh = _hand_relaxed
 	_arm_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arm.add_child(_arm_mesh)
 	_held = MeshInstance3D.new()
@@ -72,6 +78,8 @@ func set_held_item(id: String) -> void:
 		var basis := Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z)))
 		_held.transform = Transform3D(basis.scaled(Vector3.ONE * scale), def[2])
 		_pose = POSE_TOOL if ItemDB.kind(id) == "tool" else POSE_ITEM
+	if _arm_mesh != null:
+		_arm_mesh.mesh = _hand_grip if HELD.has(id) else _hand_relaxed
 	_apply_pose()
 
 
