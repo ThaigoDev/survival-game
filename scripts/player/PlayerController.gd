@@ -6,15 +6,20 @@ extends CharacterBody3D
 const WALK_SPEED := 4.5
 const SPRINT_SPEED := 7.5
 const SWIM_SPEED := 3.2
-const JUMP_VELOCITY := 5.2
+const JUMP_VELOCITY := 6.2        # ~1 m de altura com a gravidade do jogador
 const JUMP_ENERGY := 6.0
+const GRAVITY_UP := 2.0            # pulo firme (a gravidade padrão de 9,8 deixa o pulo "flutuando")
+const GRAVITY_DOWN := 2.5          # desce mais rápido que sobe
+const MAX_FALL_SPEED := 40.0
+const COYOTE_TIME := 0.12          # ainda dá para pular logo após sair de uma borda
+const JUMP_BUFFER := 0.12          # aperto do pulo um pouco antes de tocar o chão vale
 const GROUND_ACCEL := 10.0
-const AIR_ACCEL := 2.5
+const AIR_ACCEL := 4.0
 const WATER_ACCEL := 4.0
 const EYE_HEIGHT := 1.62
 const SWIM_DEPTH := 1.25
-const FALL_SAFE_SPEED := 11.0
-const FALL_DAMAGE_PER_MS := 7.0
+const FALL_SAFE_SPEED := 17.0      # ~6 m de queda sem dano
+const FALL_DAMAGE_PER_MS := 4.5
 
 const LAYER_PLAYER := 8
 
@@ -34,6 +39,8 @@ var _pitch := 0.0
 var _gravity := 9.8
 var _was_on_floor := true
 var _fall_speed := 0.0
+var _coyote := 0.0
+var _jump_buffer := 0.0
 
 
 func _ready() -> void:
@@ -133,11 +140,24 @@ func _walk(delta: float, wish: Vector3, depth: float, can_act: bool) -> void:
 	if world.survival.energy < 10.0:
 		speed *= 0.8   # exausto
 	if is_on_floor():
-		if can_act and Input.is_action_just_pressed("jump") and world.survival.energy > JUMP_ENERGY:
-			velocity.y = JUMP_VELOCITY
-			world.survival.energy -= JUMP_ENERGY
+		_coyote = COYOTE_TIME
 	else:
-		velocity.y -= _gravity * delta
+		_coyote -= delta
+	if can_act and Input.is_action_just_pressed("jump"):
+		_jump_buffer = JUMP_BUFFER
+	else:
+		_jump_buffer -= delta
+	if _jump_buffer > 0.0 and _coyote > 0.0 and world.survival.energy > JUMP_ENERGY:
+		velocity.y = JUMP_VELOCITY
+		world.survival.energy -= JUMP_ENERGY
+		_jump_buffer = 0.0
+		_coyote = 0.0
+	elif not is_on_floor():
+		var g_scale := GRAVITY_UP if velocity.y > 0.0 else GRAVITY_DOWN
+		# soltar o botão no meio da subida encurta o pulo
+		if velocity.y > 0.0 and not Input.is_action_pressed("jump"):
+			g_scale = GRAVITY_DOWN * 1.3
+		velocity.y = maxf(velocity.y - _gravity * g_scale * delta, -MAX_FALL_SPEED)
 	var accel := GROUND_ACCEL if is_on_floor() else AIR_ACCEL
 	velocity.x = move_toward(velocity.x, wish.x * speed, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, wish.z * speed, accel * speed * delta)

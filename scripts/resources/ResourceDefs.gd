@@ -12,19 +12,19 @@ class_name ResourceDefs
 ##          .obj        -> modelo texturizado (TexturedModels, ex.: rochas)
 ##          .glb        -> modelo do Kenney com cores assadas (ModelLibrary)
 ##          vazio       -> malha procedural (ResourceMeshes)
-## shape  : "trunk" (cilindro no tronco) ou "box" (caixa do tamanho do modelo)
+## shape  : "trunk" (cilindro no tronco, raio trunk_r) ou "box" (caixa do tamanho do modelo)
 
 const DEFS := {
-	"tree": {"name": "Árvore", "verb": "Cortar", "hits": 7, "solid": true, "far": true, "shape": "trunk",
+	"tree": {"name": "Árvore", "verb": "Cortar", "hits": 7, "solid": true, "far": true, "shape": "trunk", "trunk_r": 0.3,
 		"drops": {"wood": 4, "branch": 2, "leaves": 2},
 		"models": [
-			["plant:oak_0.glb", 1.0, "oak", "oak_0_lod.glb"], ["plant:oak_1.glb", 1.0, "oak", "oak_1_lod.glb"],
-			["plant:beech_0.glb", 1.0, "beech", "beech_0_lod.glb"], ["plant:beech_1.glb", 1.0, "beech", "beech_1_lod.glb"],
+			["plant:oak_0.glb", 1.0, "oak", "oak_0_lod.glb"], ["plant:oak_1.glb", 1.0, "maple", "oak_1_lod.glb"],
+			["plant:beech_0.glb", 1.0, "ash", "beech_0_lod.glb"], ["plant:beech_1.glb", 1.0, "maple", "beech_1_lod.glb"],
 			["plant:birch_0.glb", 1.0, "birch", "birch_0_lod.glb"], ["plant:birch_1.glb", 1.0, "birch", "birch_1_lod.glb"]]},
-	"conifer": {"name": "Pinheiro", "verb": "Cortar", "hits": 7, "solid": true, "far": true, "shape": "trunk",
+	"conifer": {"name": "Pinheiro", "verb": "Cortar", "hits": 7, "solid": true, "far": true, "shape": "trunk", "trunk_r": 0.3,
 		"drops": {"wood": 4, "branch": 2},
 		"models": [
-			["plant:spruce_0.glb", 1.0, "spruce", "spruce_0_lod.glb"], ["plant:spruce_1.glb", 1.0, "spruce", "spruce_1_lod.glb"],
+			["plant:spruce_0.glb", 1.0, "fir", "spruce_0_lod.glb"], ["plant:spruce_1.glb", 1.0, "fir", "spruce_1_lod.glb"],
 			["plant:pine_0.glb", 1.0, "pine", "pine_0_lod.glb"], ["plant:pine_1.glb", 1.0, "pine", "pine_1_lod.glb"]]},
 	"boulder": {"name": "Rocha", "verb": "Quebrar", "hits": 7, "solid": true, "far": true, "shape": "box",
 		"drops": {"stone": 4},

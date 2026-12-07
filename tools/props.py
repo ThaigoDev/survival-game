@@ -1,3 +1,4 @@
+import sys
 """Modelos de primeira pessoa e objetos: braço/mão, ferramentas, fogueira, arbusto de frutas, cogumelos.
 Cada superfície tem um nome de material que o jogo troca pelo material certo
 (skin, sleeve, wood, stone, rope, berries, cap, stem, leaves, bark, ash)."""
@@ -182,10 +183,12 @@ def mushroom(seed, n):
     return cap, stem
 
 if __name__ == '__main__':
-    s, sl = arm(); write_glb(OUT + 'fp_arm.glb', [(s, 'skin'), (sl, 'sleeve')])
-    for name, fn in (('tool_axe', axe), ('tool_pickaxe', pickaxe), ('tool_spear', spear)):
-        w, st, r = fn(); write_glb(OUT + name + '.glb', [(w, 'wood'), (st, 'stone'), (r, 'rope')])
-    st, w, a = campfire(); write_glb(OUT + 'campfire.glb', [(st, 'stone'), (w, 'wood'), (a, 'ash')])
+    # mão, ferramentas e fogueira agora vêm do Blender (tools/blender/build_hand.py e build_props.py);
+    # as versões simples abaixo ficam só como referência/fallback.
+    if '--legacy' in sys.argv:
+        for name, fn in (('tool_axe', axe), ('tool_pickaxe', pickaxe), ('tool_spear', spear)):
+            w, st, r = fn(); write_glb(OUT + name + '.glb', [(w, 'wood'), (st, 'stone'), (r, 'rope')])
+        st, w, a = campfire(); write_glb(OUT + 'campfire.glb', [(st, 'stone'), (w, 'wood'), (a, 'ash')])
     b, l, be = berry_bush(); write_glb(OUT + 'berry_bush.glb', [(b, 'bark'), (l, 'leaves'), (be, 'berries')])
     for v in range(2):
         c, st = mushroom(40 + v, 3 + v); write_glb(OUT + f'mushroom_{v}.glb', [(c, 'cap'), (st, 'stem')])

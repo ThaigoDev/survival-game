@@ -99,7 +99,7 @@ func _build_resources(spawns: Array[Dictionary], harvested: Dictionary) -> void:
 		var owner_id := body.create_shape_owner(body)
 		if str(def["shape"]) == "trunk":
 			var cyl := CylinderShape3D.new()
-			cyl.radius = 0.38 * scl
+			cyl.radius = float(def.get("trunk_r", 0.38)) * scl
 			cyl.height = maxf(aabb.size.y * 0.5 * scl, 1.5)
 			body.shape_owner_add_shape(owner_id, cyl)
 			shape_xf.origin += Vector3(0.0, cyl.height * 0.5, 0.0)
