@@ -4,9 +4,12 @@ extends Node3D
 ## na mão (ferramentas, comida, pedra, galho...) e anima: balanço ao andar,
 ## golpe, comer/beber e posicionar.
 
-## pose da mão no espaço da câmera (conferidas renderizando no Blender: tools/blender/render_fp.py)
+## Braços: "Fists (2025)" de 1Matzh (CC BY 4.0), posados no Blender (tools/blender/build_fp_arms.py).
+## fp_arms_idle.glb já está no espaço da câmera; fp_arm_grip.glb está no espaço da pegada
+## (cabo no eixo Y, centro da mão fechada na origem).
+## Poses no espaço da câmera (conferidas renderizando no Blender: tools/blender/render_fp.py)
 const POSE_TOOL := {"pos": Vector3(0.14, -0.15, -0.30), "rot": Vector3(-25.0, 25.0, -10.0)}
-const POSE_FIST := {"pos": Vector3(0.14, -0.145, -0.28), "rot": Vector3(-35.0, 20.0, -20.0)}
+const POSE_FIST := {"pos": Vector3(0.0, -0.035, 0.01), "rot": Vector3(-4.0, 0.0, 0.0)}
 const POSE_ITEM := {"pos": Vector3(0.14, -0.16, -0.29), "rot": Vector3(-20.0, 30.0, -10.0)}
 
 ## item -> [arquivo/gerador, escala, deslocamento na mão, rotação (graus)]
@@ -14,9 +17,9 @@ const HELD := {
 	"axe_stone": ["prop:tool_axe.glb", 1.0, Vector3.ZERO, Vector3(0.0, 50.0, 0.0)],
 	"pickaxe_stone": ["prop:tool_pickaxe.glb", 1.0, Vector3.ZERO, Vector3(0.0, 50.0, 0.0)],
 	"spear_stone": ["prop:tool_spear.glb", 1.0, Vector3(0.0, -0.40, 0.0), Vector3.ZERO],
-	"branch": ["plant:branch.glb", 0.4, Vector3(0.0, 0.02, 0.0), Vector3(0.0, 0.0, 80.0)],
-	"wood": ["plant:log_fallen.glb", 0.065, Vector3(0.0, 0.03, -0.01), Vector3(0.0, 90.0, 0.0)],
-	"stone": ["res:stone", 1.0, Vector3(-0.005, 0.045, -0.02), Vector3.ZERO],
+	"branch": ["prop:stick.glb", 1.0, Vector3.ZERO, Vector3.ZERO],
+	"wood": ["plant:log_fallen.glb", 0.045, Vector3.ZERO, Vector3(0.0, 0.0, 90.0)],
+	"stone": ["res:stone", 1.0, Vector3.ZERO, Vector3.ZERO],
 	"berries": ["prop:berry_bush.glb", 0.0, Vector3.ZERO, Vector3.ZERO],
 	"mushroom": ["prop:mushroom_0.glb", 0.9, Vector3(-0.005, 0.03, -0.02), Vector3.ZERO],
 	"mushroom_cooked": ["prop:mushroom_1.glb", 0.8, Vector3(-0.005, 0.03, -0.02), Vector3.ZERO],
@@ -24,8 +27,8 @@ const HELD := {
 
 var arm: Node3D
 var _arm_mesh: MeshInstance3D
-var _hand_grip: ArrayMesh      # mão fechada em volta de um cabo (ferramentas e itens)
-var _hand_relaxed: ArrayMesh   # mão vazia, dedos levemente dobrados
+var _hand_grip: ArrayMesh      # braço direito, mão fechada em volta de um cabo (ferramentas e itens)
+var _hand_relaxed: ArrayMesh   # os dois braços, mãos vazias
 var _held: MeshInstance3D
 var _held_id := ""
 var _pose: Dictionary = POSE_FIST
@@ -40,8 +43,8 @@ func _ready() -> void:
 	arm = Node3D.new()
 	add_child(arm)
 	_arm_mesh = MeshInstance3D.new()
-	_hand_grip = PropLibrary.get_mesh("fp_hand.glb")
-	_hand_relaxed = PropLibrary.get_mesh("fp_hand_relaxed.glb")
+	_hand_grip = PropLibrary.get_mesh("fp_arm_grip.glb")
+	_hand_relaxed = PropLibrary.get_mesh("fp_arms_idle.glb")
 	if _hand_relaxed == null:
 		_hand_relaxed = _hand_grip
 	_arm_mesh.mesh = _hand_relaxed
@@ -70,7 +73,7 @@ func set_held_item(id: String) -> void:
 		elif src.begins_with("plant:"):
 			_held.mesh = PlantLibrary.get_mesh(src.substr(6), "oak")
 		elif src == "res:stone":
-			_held.mesh = TexturedModels.get_mesh("rocks/rock_02.obj", Vector3.ONE * 0.0011, "rock")
+			_held.mesh = TexturedModels.get_mesh("rocks/rock_02.obj", Vector3.ONE * 0.0009, "rock")
 		elif id == "berries":
 			_held.mesh = _berry_cluster()
 			scale = 1.0

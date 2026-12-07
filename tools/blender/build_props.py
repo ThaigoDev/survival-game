@@ -381,6 +381,18 @@ def build_campfire():
     return parts, embers
 
 
+def build_stick():
+    """Galho reto (item 'galho' na mão): casca, nós e um toco de ramo lateral."""
+    rnd = random.Random(5)
+    bark = bu.mat_bark()
+    h, top = handle_obj("stick", -0.30, 0.42, 0.0185, 0.012, rnd, bark, bend=0.02, sides=14)
+    side_base = np.array([0.006, 0.0, 0.17]); side_dir = np.array([0.55, 0.15, 0.82]); side_dir /= np.linalg.norm(side_dir)
+    twig = tube("twig", [side_base, side_base + side_dir * 0.05, side_base + side_dir * 0.09], [0.008, 0.007, 0.0055], sides=10, mat=bark)
+    m = twig.modifiers.new("ss", 'SUBSURF'); m.levels = 1; bu.apply_mod(twig, m)
+    bu.activate(twig); bpy.ops.object.shade_smooth()
+    return [h, twig]
+
+
 def finish(name, highs, target, size, extra=None, ray=0.02):
     low = bu.bake_low(highs, target, size, name, OUT, name, ray=ray)
     objs = [low]
@@ -406,6 +418,8 @@ for w in WHICH:
         finish("tool_pickaxe", build_pickaxe(), 3600, 1024)
     elif w == "spear":
         finish("tool_spear", build_spear(), 3400, 1024)
+    elif w == "stick":
+        finish("stick", build_stick(), 1800, 512)
     elif w == "campfire":
         parts, embers = build_campfire()
         finish("campfire", parts, 9000, 2048, embers)

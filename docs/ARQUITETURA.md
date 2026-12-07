@@ -74,13 +74,14 @@ gradualmente no shader. Tudo usa MultiMesh por chunk.
 
 ## 3c. Modelos realistas (Blender)
 
-A mão em primeira pessoa, as ferramentas e a fogueira são gerados por scripts do Blender
+As ferramentas e a fogueira são gerados por scripts do Blender; braços e árvores vêm de modelos CC BY adaptados no Blender
 (`tools/blender/`, Blender 5 como módulo Python): peças em alta resolução com materiais
 procedurais → malha leve com **cor e normal map assadas** (GLB com JPEG embutido).
 
 | Modelo | Triângulos | Textura | Detalhes |
 |---|---|---|---|
-| `fp_hand.glb` / `fp_hand_relaxed.glb` | ~11k | 1024² | Pegada resolvida por solver (dedos sem atravessar o cabo de 17,5 mm), nós, tendões, unhas, antebraço |
+| `fp_arms_idle.glb` / `fp_arm_grip.glb` | 10,6k / 5,3k | 2048² | Braços "Fists (2025)" (1Matzh, CC BY); pegada no cabo de 17,5 mm resolvida por solver |
+| `trees/*.glb` | 2,3–8,7k (LOD 0,4–1,6k) | 1024² | "Various Forest Assets Pack" (dariiiii, CC BY): carvalho, bordo, freixo, bétulas, abetos, pinheiro |
 | `tool_axe/pickaxe/spear.glb` | 3,4–3,6k | 1024² | Pedra lascada (facetas por planos), cabo de galho entalhado, corda de 3 fios torcidos |
 | `campfire.glb` | ~9k | 2048² | Pedras quebradas, lenha com casca e ponta carbonizada, cinzas, gravetos; brasas em superfície `ash` emissiva |
 

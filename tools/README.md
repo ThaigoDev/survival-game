@@ -18,10 +18,15 @@ Modelos realistas: peças em alta resolução com materiais procedurais, assadas
 numa malha leve exportada em GLB com texturas JPEG embutidas.
 
 - `handpose.py` — esqueleto da mão (falanges, polegar) e solver da pegada em volta do cabo (raio 17,5 mm).
-- `build_hand.py <saida> grip|relaxed` → `fp_hand.glb` (segurando) e `fp_hand_relaxed.glb` (mão vazia):
-  falanges, nós, palma com eminências tenar/hipotenar, tendões, unhas, antebraço; remesh de voxels,
-  suavização, relevo de pele; ~11k triângulos, textura 1024².
-- `build_props.py <saida> axe pickaxe spear campfire` → ferramentas com pedra lascada (interseção de
+- `build_fp_arms.py <fists.glb> <saida>` → `fp_arms_idle.glb` (dois braços, espaço da câmera) e
+  `fp_arm_grip.glb` (braço direito com a mão fechada num cabo de 17,5 mm; cabo no eixo Y). Fonte:
+  "Fists (2025)" de 1Matzh no Sketchfab (CC BY 4.0, baixe o GLB). O script congela a pose Idle e um
+  solver gira as falanges (e o polegar) até envolverem o cabo sem atravessá-lo.
+- `build_trees.py <various.glb> <models> <textures>` → árvores do jogo a partir do "Various Forest
+  Assets Pack" de dariiiii (Sketchfab, CC BY 4.0): altura, base na origem, superfícies bark/leaves,
+  cores de vento/oclusão, normais da copa e versão LOD.
+- `build_hand.py` — mão procedural antiga (não usada mais).
+- `build_props.py <saida> axe pickaxe spear campfire stick` → ferramentas com pedra lascada (interseção de
   planos = facetas de lascamento), cabo de galho entalhado, amarração de corda com 3 fios torcidos;
   fogueira com pedras quebradas, lenha com casca e ponta carbonizada, cinzas, gravetos e brasas
   (superfície `ash`, emissiva no jogo).

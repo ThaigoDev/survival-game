@@ -1,6 +1,7 @@
 class_name PlantLibrary
-## Vegetação da floresta temperada (estilo Rising World):
-## árvores, arbustos e samambaias geradas proceduralmente (tools/plants.py -> .glb),
+## Vegetação da floresta temperada:
+## árvores do "Various Forest Assets Pack" (tools/blender/build_trees.py -> .glb, com LOD),
+## arbustos e samambaias gerados proceduralmente (tools/plants.py -> .glb),
 ## folhagem em cartões com texturas próprias (tools/textures.py) e casca PBR da Poly Haven.
 ## Cada .glb tem a superfície "bark" (casca) e/ou "leaves" (folhagem); aqui recebem
 ## os materiais do jogo (shaders com vento) de acordo com a espécie.
@@ -12,14 +13,17 @@ const LEAF_SHADER := preload("res://shaders/tree_leaves.gdshader")
 const BARK_SHADER := preload("res://shaders/bark.gdshader")
 const GRASS_SHADER := preload("res://shaders/grass.gdshader")
 
-## wind = deslocamento máximo (m) nas pontas; bark_tint/desat clareiam a casca da bétula.
+## wind = deslocamento máximo (m) nas pontas.
+## As árvores vêm do "Various Forest Assets Pack" (dariiiii, CC BY 4.0 — ver CREDITS.md),
+## com texturas próprias em assets/textures/trees/ (caminhos começando com "trees/").
 const SPECIES := {
-	"oak": {"leaves": "leaves_oak.png", "bark": "bark_brown_02", "wind": 0.28, "leaf_tint": Color(1.0, 1.0, 1.0)},
+	"oak": {"leaves": "trees/OakBranchAtlas_leaves.png", "bark": "trees/OakBark", "wind": 0.3},
+	"maple": {"leaves": "trees/MapleBranchAtlas_leaves.png", "bark": "trees/MapleBark", "wind": 0.3},
+	"ash": {"leaves": "trees/AshBranchAtlas_leaves.png", "bark": "trees/AshBark", "wind": 0.34},
+	"birch": {"leaves": "trees/BirchBranchAtlas_leaves.png", "bark": "trees/BirchBark", "wind": 0.42},
+	"fir": {"leaves": "trees/BranchMat_leaves.png", "bark": "trees/BarkMat", "wind": 0.2},
+	"pine": {"leaves": "trees/BranchMat_leaves.png", "bark": "trees/BarkMat", "wind": 0.22, "leaf_tint": Color(1.05, 1.05, 0.97)},
 	"beech": {"leaves": "leaves_beech.png", "bark": "bark_brown_02", "wind": 0.32, "leaf_tint": Color(1.0, 1.0, 0.95)},
-	"birch": {"leaves": "leaves_birch.png", "bark": "bark_brown_02", "wind": 0.4, "leaf_tint": Color(1.0, 1.0, 1.0),
-		"bark_tint": Color(2.3, 2.25, 2.15), "bark_desat": 0.85},
-	"spruce": {"leaves": "needles.png", "bark": "pine_bark", "wind": 0.18, "leaf_tint": Color(0.95, 1.0, 0.95)},
-	"pine": {"leaves": "needles.png", "bark": "pine_bark", "wind": 0.2, "leaf_tint": Color(1.05, 1.05, 0.95)},
 	"bush": {"leaves": "leaves_bush.png", "bark": "bark_brown_02", "wind": 0.1, "leaf_tint": Color(1.0, 1.0, 1.0)},
 	"fern": {"leaves": "fern.png", "bark": "bark_brown_02", "wind": 0.07, "leaf_tint": Color(1.0, 1.0, 1.0)},
 }
@@ -82,7 +86,7 @@ static func leaf_material(species: String) -> ShaderMaterial:
 	var def: Dictionary = SPECIES.get(species, SPECIES["oak"])
 	var mat := ShaderMaterial.new()
 	mat.shader = LEAF_SHADER
-	mat.set_shader_parameter("albedo_tex", load(FOLIAGE + str(def["leaves"])))
+	mat.set_shader_parameter("albedo_tex", load(_tex_path(str(def["leaves"]), FOLIAGE)))
 	mat.set_shader_parameter("wind_strength", float(def["wind"]))
 	mat.set_shader_parameter("tint", def.get("leaf_tint", Color.WHITE))
 	_materials[key] = mat
@@ -96,14 +100,25 @@ static func bark_material(species: String) -> ShaderMaterial:
 	var def: Dictionary = SPECIES.get(species, SPECIES["oak"])
 	var mat := ShaderMaterial.new()
 	mat.shader = BARK_SHADER
-	var base := BARK + str(def["bark"])
-	mat.set_shader_parameter("albedo_tex", load(base + "_diff_1k.jpg"))
-	mat.set_shader_parameter("normal_tex", load(base + "_nor_gl_1k.jpg"))
+	var bark := str(def["bark"])
+	if bark.begins_with("trees/"):
+		var base := "res://assets/textures/" + bark
+		mat.set_shader_parameter("albedo_tex", load(base + "_albedo.jpg"))
+		var nor := base + "_normal.jpg"
+		mat.set_shader_parameter("normal_tex", load(nor if ResourceLoader.exists(nor) else BARK + "bark_brown_02_nor_gl_1k.jpg"))
+	else:
+		var base := BARK + bark
+		mat.set_shader_parameter("albedo_tex", load(base + "_diff_1k.jpg"))
+		mat.set_shader_parameter("normal_tex", load(base + "_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("wind_strength", float(def["wind"]))
 	mat.set_shader_parameter("tint", def.get("bark_tint", Color.WHITE))
 	mat.set_shader_parameter("desaturate", float(def.get("bark_desat", 0.0)))
 	_materials[key] = mat
 	return mat
+
+
+static func _tex_path(file: String, default_dir: String) -> String:
+	return "res://assets/textures/" + file if file.begins_with("trees/") else default_dir + file
 
 
 static func _load_mesh(path: String) -> Mesh:
