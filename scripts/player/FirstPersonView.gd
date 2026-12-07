@@ -5,11 +5,11 @@ extends Node3D
 ## golpe, comer/beber e posicionar.
 
 ## Braços: "Fists (2025)" de 1Matzh (CC BY 4.0), posados no Blender (tools/blender/build_fp_arms.py).
-## fp_arms_idle.glb já está no espaço da câmera; fp_arm_grip.glb está no espaço da pegada
+## fp_arm_idle.glb (braço direito relaxado) já está no espaço da câmera; fp_arm_grip.glb está no espaço da pegada
 ## (cabo no eixo Y, centro da mão fechada na origem).
 ## Poses no espaço da câmera (conferidas renderizando no Blender: tools/blender/render_fp.py)
 const POSE_TOOL := {"pos": Vector3(0.14, -0.15, -0.30), "rot": Vector3(-25.0, 25.0, -10.0)}
-const POSE_FIST := {"pos": Vector3(0.0, -0.035, 0.01), "rot": Vector3(-4.0, 0.0, 0.0)}
+const POSE_FIST := {"pos": Vector3(0.08, -0.07, -0.02), "rot": Vector3(-6.0, -15.0, 8.0)}
 const POSE_ITEM := {"pos": Vector3(0.14, -0.16, -0.29), "rot": Vector3(-20.0, 30.0, -10.0)}
 
 ## item -> [arquivo/gerador, escala, deslocamento na mão, rotação (graus)]
@@ -21,14 +21,14 @@ const HELD := {
 	"wood": ["plant:log_fallen.glb", 0.045, Vector3.ZERO, Vector3(0.0, 0.0, 90.0)],
 	"stone": ["res:stone", 1.0, Vector3.ZERO, Vector3.ZERO],
 	"berries": ["prop:berry_bush.glb", 0.0, Vector3.ZERO, Vector3.ZERO],
-	"mushroom": ["prop:mushroom_0.glb", 0.9, Vector3(-0.005, 0.03, -0.02), Vector3.ZERO],
-	"mushroom_cooked": ["prop:mushroom_1.glb", 0.8, Vector3(-0.005, 0.03, -0.02), Vector3.ZERO],
+	"mushroom": ["prop:mushroom_0.glb", 0.32, Vector3(0.0, 0.02, 0.0), Vector3.ZERO],
+	"mushroom_cooked": ["prop:mushroom_1.glb", 0.3, Vector3(0.0, 0.02, 0.0), Vector3.ZERO],
 }
 
 var arm: Node3D
 var _arm_mesh: MeshInstance3D
 var _hand_grip: ArrayMesh      # braço direito, mão fechada em volta de um cabo (ferramentas e itens)
-var _hand_relaxed: ArrayMesh   # os dois braços, mãos vazias
+var _hand_relaxed: ArrayMesh   # braço direito relaxado, mão vazia
 var _held: MeshInstance3D
 var _held_id := ""
 var _pose: Dictionary = POSE_FIST
@@ -44,7 +44,7 @@ func _ready() -> void:
 	add_child(arm)
 	_arm_mesh = MeshInstance3D.new()
 	_hand_grip = PropLibrary.get_mesh("fp_arm_grip.glb")
-	_hand_relaxed = PropLibrary.get_mesh("fp_arms_idle.glb")
+	_hand_relaxed = PropLibrary.get_mesh("fp_arm_idle.glb")
 	if _hand_relaxed == null:
 		_hand_relaxed = _hand_grip
 	_arm_mesh.mesh = _hand_relaxed

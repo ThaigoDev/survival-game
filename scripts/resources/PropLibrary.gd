@@ -151,7 +151,7 @@ static func material_for(mat_name: String, species: String = "bush") -> Material
 		"cap":
 			m.albedo_color = Color(0.55, 0.36, 0.22)
 		"stem":
-			m.albedo_color = Color(0.90, 0.86, 0.78)
+			m.albedo_color = Color(0.80, 0.75, 0.66)
 		_:
 			m.albedo_color = Color(0.7, 0.7, 0.7)
 	_materials[mat_name] = m

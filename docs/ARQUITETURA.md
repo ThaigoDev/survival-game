@@ -80,7 +80,7 @@ procedurais → malha leve com **cor e normal map assadas** (GLB com JPEG embuti
 
 | Modelo | Triângulos | Textura | Detalhes |
 |---|---|---|---|
-| `fp_arms_idle.glb` / `fp_arm_grip.glb` | 10,6k / 5,3k | 2048² | Braços "Fists (2025)" (1Matzh, CC BY); pegada no cabo de 17,5 mm resolvida por solver |
+| `fp_arm_idle.glb` / `fp_arm_grip.glb` | 10,6k / 5,3k | 2048² | Braços "Fists (2025)" (1Matzh, CC BY); pegada no cabo de 17,5 mm resolvida por solver |
 | `trees/*.glb` | 2,3–8,7k (LOD 0,4–1,6k) | 1024² | "Various Forest Assets Pack" (dariiiii, CC BY): carvalho, bordo, freixo, bétulas, abetos, pinheiro |
 | `tool_axe/pickaxe/spear.glb` | 3,4–3,6k | 1024² | Pedra lascada (facetas por planos), cabo de galho entalhado, corda de 3 fios torcidos |
 | `campfire.glb` | ~9k | 2048² | Pedras quebradas, lenha com casca e ponta carbonizada, cinzas, gravetos; brasas em superfície `ash` emissiva |

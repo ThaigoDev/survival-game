@@ -1,6 +1,6 @@
 """Braços em primeira pessoa a partir de 'Fists (2025) | First Person Animations' (1Matzh, CC BY 4.0).
 Gera malhas estáticas já posadas (o jogo anima por código):
-  fp_arms_idle.glb  — os dois braços relaxados, no espaço da câmera (câmera na origem olhando -Z)
+  fp_arm_idle.glb   — braço direito relaxado, no espaço da câmera (câmera na origem olhando -Z)
   fp_arm_grip.glb   — só o braço direito, mão fechada em volta de um cabo de raio R;
                       espaço da pegada: cabo no eixo Y, centro da pegada na origem
 Uso: python build_fp_arms.py <fists.glb> <saida_dir>"""
@@ -153,8 +153,9 @@ MAT = material()
 # ------------------------------------------------------------------ 1) braços relaxados (câmera)
 set_pose(*IDLE)
 me_idle = posed_mesh()
+keep_side(me_idle, ".R")   # só o braço direito: as duas mãos juntas no centro ficavam estranhas
 to_godot_blender(me_idle, CAM, np.array([-1.0, 0, 0]), np.array([0, 0, 1.0]), np.array([0, 1.0, 0]))
-export(me_idle, "fp_arms_idle", MAT)
+export(me_idle, "fp_arm_idle", MAT)
 
 # ------------------------------------------------------------------ 2) pegada no cabo (braço direito)
 set_pose(*IDLE)
@@ -222,10 +223,10 @@ def solve_finger(f, Cc):
     S = np.stack(samp, 1)                       # (N,12,3)
     q = S - Cc
     r = np.linalg.norm(q - (q @ a)[..., None] * a, axis=2)
-    target = R + rf[f]
+    target = R + rf[f] * 0.85          # dedos apertam o cabo de leve
     pen = np.clip(target - r, 0, None)
-    gap = np.clip(r[:, 4:] - target, 0, None)
-    cost = (pen ** 2).sum(1) * 4e4 + (gap ** 2).sum(1) * 2000 + (T2 - 0.7 * T1) ** 2 * 0.002 + np.clip(-T1, 0, None) * 0.01
+    gap = np.clip(r[:, 2:] - target, 0, None)
+    cost = (pen ** 2).sum(1) * 4e4 + (gap ** 2).sum(1) * 8000 + (T2 - 0.7 * T1) ** 2 * 0.002 + np.clip(-T1, 0, None) * 0.01
     i = int(np.argmin(cost))
     return float(cost[i]), (T0[i], T1[i], T2[i])
 

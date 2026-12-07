@@ -20,6 +20,6 @@ Crédito não é obrigatório em CC0, mas os autores agradecem.
 | Arquivo(s) | Conteúdo | Autor e fonte |
 |---|---|---|
 | `assets/models/trees/{oak,beech,birch,spruce,pine}_*.glb`, `assets/textures/trees/` | Carvalho, bordo, freixo, bétulas, abetos e pinheiro (adaptados: escala, LOD, cores de vento) | "Various Forest Assets Pack" por **dariiiii** — sketchfab.com/3d-models/cf138b8eb2d340cda643ed59f824989c — CC BY 4.0 |
-| `assets/models/props/fp_arms_idle.glb`, `fp_arm_grip.glb` | Braços em primeira pessoa (reposados: mão relaxada e pegada no cabo) | "Fists (2025) \| First Person Animations" por **1Matzh** — sketchfab.com/3d-models/c7e8f959c4094be991b02213d4e66c20 — CC BY 4.0 |
+| `assets/models/props/fp_arm_idle.glb`, `fp_arm_grip.glb` | Braços em primeira pessoa (reposados: mão relaxada e pegada no cabo) | "Fists (2025) \| First Person Animations" por **1Matzh** — sketchfab.com/3d-models/c7e8f959c4094be991b02213d4e66c20 — CC BY 4.0 |
 
 Licença: creativecommons.org/licenses/by/4.0/ — os modelos foram modificados.
